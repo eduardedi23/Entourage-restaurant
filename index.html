@@ -7,6 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
     <style>
         :root {
             --bg-dark: #0a0a0a;
@@ -462,7 +463,7 @@
     <div class="hero">
         <div class="hero-logo-box">
             <h1>ENTOURAGE</h1>
-            <p class="subtitle">Restaurant &nbsp;|&nbsp; Lounge &nbsp;|&nbsp; Terrace</p>
+            <p class="subtitle">Restaurant  |  Lounge  |  Terrace</p>
         </div>
         <p class="hero-desc">
             Experiențe culinare rafinate, atmosferă exclusivistă de lounge și seri relaxante pe terasă. Rezervă-ți locul în câteva secunde.
@@ -606,7 +607,7 @@
         <p style="font-family: 'Cinzel', serif; color: #fff; letter-spacing: 4px; font-size: 1.1rem; margin-bottom: 0.5rem;">ENTOURAGE</p>
         <p>RESTAURANT | LOUNGE | TERRACE</p>
         <p style="margin-top: 0.5rem;">
-            Telefon: <a href="tel:0730533733">0730533733</a> &nbsp;|&nbsp;
+            Telefon: <a href="tel:0730533733">0730533733</a>  | 
             Email: <a href="mailto:mon_jardin@yahoo.com">mon_jardin@yahoo.com</a>
         </p>
         <p style="margin-top: 0.8rem;">Toate prețurile din meniu sunt exprimate în LEI și includ TVA.</p>
@@ -622,7 +623,11 @@
     </div>
 
     <script>
-        const EMAIL_ENDPOINT = "https://formsubmit.co/ajax/mon_jardin@yahoo.com";
+        const EMAILJS_PUBLIC_KEY  = "bHe-4kaZuRffZrK1o";
+        const EMAILJS_SERVICE_ID  = "service_rab863x";
+        const EMAILJS_TEMPLATE_ID = "template_c1t7b3n";
+
+        emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
 
         const dateInput = document.getElementById('data');
         const today = new Date().toISOString().split('T')[0];
@@ -710,41 +715,27 @@
             const observatii = document.getElementById('observatii').value.trim();
             const codRezervare = 'ENT-' + Math.floor(1000 + Math.random() * 9000);
 
-            const payload = {
-                _subject: `Rezervare Nouă ENTOURAGE (${codRezervare}) - ${nume}`,
-                _template: "table",
-                _captcha: "false",
-                "Cod Rezervare": codRezervare,
-                "Nume Client": nume,
-                "Telefon Client": telefon,
-                "Zonă": zona,
-                "Data": data,
-                "Ora": ora,
-                "Număr Persoane": persoane,
-                "Ocazie": ocazie,
-                "Observații": observatii || "Fără observații"
+            const templateParams = {
+                cod_rezervare: codRezervare,
+                nume: nume,
+                telefon: telefon,
+                zona: zona,
+                data: data,
+                ora: ora,
+                persoane: persoane,
+                ocazie: ocazie,
+                observatii: observatii || "Fără observații"
             };
 
             const modalTitle = document.getElementById('modalTitle');
             const modalSubtitle = document.getElementById('modalSubtitle');
 
             try {
-                const response = await fetch(EMAIL_ENDPOINT, {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "Accept": "application/json"
-                    },
-                    body: JSON.stringify(payload)
-                });
-
-                if (response.ok) {
-                    modalTitle.textContent = "Rezervare Confirmată";
-                    modalSubtitle.textContent = "Solicitarea a fost trimisă către restaurant. Te așteptăm cu drag la Entourage!";
-                } else {
-                    throw new Error("Eroare la trimitere");
-                }
+                await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams);
+                modalTitle.textContent = "Rezervare Confirmată";
+                modalSubtitle.textContent = "Solicitarea a fost trimisă către restaurant. Te așteptăm cu drag la Entourage!";
             } catch (err) {
+                console.error("Eroare EmailJS:", err);
                 modalTitle.textContent = "Eroare la Trimitere";
                 modalSubtitle.textContent = "Nu s-a putut trimite automat. Te rugăm să ne suni direct la 0730533733.";
             } finally {
